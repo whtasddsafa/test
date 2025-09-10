@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生态平衡与时间演变模拟器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 1s ease;
+            background: #e8f5e9;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #4a8e3c;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            transition: background 1s ease;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .scene {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            transition: all 1s ease;
+        }
+        
+        /* 背景图案 */
+        .background-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: all 2s ease;
+        }
+        
+        .grass-pattern {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50"><path fill="%234CAF50" d="M20,50 L20,20 C15,15 10,10 20,5 L30,5 C40,10 35,15 30,20 L30,50 Z M5,50 L5,30 C0,25 0,20 5,15 L10,15 C15,20 15,25 10,30 L10,50 Z M40,50 L40,30 C35,25 35,20 40,15 L45,15 C50,20 50,25 45,30 L45,50 Z"/></svg>');
+            opacity: 0.4;
+        }
+        
+        .leaves-pattern {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="%238BC34A" d="M20,4 C28,0 36,4 36,12 C36,20 28,24 20,20 C12,24 4,20 4,12 C4,4 12,0 20,4 Z M32,16 C36,20 36,28 32,32 C28,36 20,36 16,32 C20,28 24,24 28,20 C28,20 32,16 32,16 Z M8,16 C12,20 16,24 20,28 C16,32 12,36 8,32 C4,28 4,20 8,16 Z"/></svg>');
+            opacity: 0.3;
+        }
+        
+        /* 动物区域 */
+        .animals-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .animal-group {
+            position: absolute;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-content: flex-start;
+            align-items: flex-start;
+            transition: all 0.5s ease;
+            padding: 10px;
+            gap: 5px;
+        }
+        
+        .deer-group {
+            left: 5%;
+            top: 10%;
+            width: 40%;
+            height: 80%;
+            max-height: 80%;
+            overflow: hidden;
+        }
+        
+        .wolf-group {
+            right: 5%;
+            top: 10%;
+            width: 40%;
+            height: 80%;
+            max-height: 80%;
+            overflow: hidden;
+        }
+        
+        .animal {
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            flex: 0 0 auto;
+            line-height: 1;
+        }
+        
+        .deer { color: #8d6e63; }
+        .wolf { color: #78909c; }
+        
+        /* 控制面板 */
+        .controls {
+            padding: 25px;
+            text-align: center;
+            background: #f1f8e9;
+            transition: background 1s ease;
+        }
+        
+        .btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 2.5rem;
+            margin: 0 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .btn:hover {
+            background: #388e3c;
+            transform: translateY(-3px);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-minus {
+            background: #f44336;
+        }
+        
+        .btn-minus:hover {
+            background: #d32f2f;
+        }
+        
+        .btn-time {
+            background: #2196f3;
+            display: none;
+        }
+        
+        .btn-time:hover {
+            background: #0b7dda;
+        }
+        
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 15px;
+            transition: opacity 0.5s ease;
+        }
+        
+        .btn-label {
+            margin-top: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .buttons-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .ecosystem-info {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: #2e7d32;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            transition: color 1s ease;
+        }
+        
+        .year-display {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-top: 15px;
+            transition: color 1s ease;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .description { font-size: 0.9rem; }
+            .scene { height: 300px; }
+            .animal { font-size: 1.2rem; }
+            .btn { width: 60px; height: 60px; font-size: 2rem; }
+            .animal-group { gap: 3px; padding: 8px; }
+        }
+        
+        @media (max-width: 480px) {
+            h1 { font-size: 1.5rem; }
+            .scene { height: 250px; }
+            .animal { font-size: 1rem; }
+            .btn { width: 50px; height: 50px; font-size: 1.5rem; margin: 0 5px; }
+            .buttons-row { flex-wrap: wrap; }
+            .animal-group { gap: 2px; padding: 5px; }
+            .deer-group, .wolf-group { 
+                width: 45%; 
+                height: 85%;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+        
+        /* 时间流逝样式 */
+        body.time-mode {
+            background: #f1f8e9;
+        }
+        
+        body.time-mode .container header {
+            background: #9e9d24;
+        }
+        
+        body.time-mode .controls {
+            background: #f9fbe7;
+        }
+        
+        body.time-mode .ecosystem-info,
+        body.time-mode .year-display {
+            color: #827717;
+        }
+        
+        body.time-mode-advanced {
+            background: #ffecb3;
+        }
+        
+        body.time-mode-advanced .container header {
+            background: #6d4c41;
+        }
+        
+        body.time-mode-advanced .controls {
+            background: #fff8e1;
+        }
+        
+        body.time-mode-advanced .ecosystem-info,
+        body.time-mode-advanced .year-display {
+            color: #4e342e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>生态平衡与时间演变模拟器</h1>
+            <p class="description">观察捕食者与猎物之间的关系。点击按钮减少狼的数量，鹿的数量会相应增加。当狼消失后，时间按钮将出现。</p>
+        </header>
+        
+        <div class="scene">
+            <div class="background-pattern grass-pattern"></div>
+            <div class="background-pattern leaves-pattern"></div>
+            
+            <div class="animals-container" id="animals-container">
+                <div class="animal-group deer-group" id="deer-group">
+                    <!-- 鹿将由JavaScript动态添加 -->
+                </div>
+                
+                <div class="animal-group wolf-group" id="wolf-group">
+                    <!-- 狼将由JavaScript动态添加 -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="buttons-row">
+                <div class="btn-container" id="minus-btn-container">
+                    <button class="btn btn-minus">-2</button>
+                    <div class="btn-label">减少两只狼 🐺🐺</div>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="btn btn-time">+1</button>
+                    <div class="btn-label" id="time-label">增加一年 ⏳</div>
+                </div>
+            </div>
+            
+            <div class="year-display">当前年份: 0</div>
+            
+            <div class="ecosystem-info">
+                <p id="ecosystem-description">狼作为捕食者控制鹿的数量，减少狼会导致鹿群增长，可能对植被造成压力。当狼消失后，时间按钮将出现。</p>
+                <p id="animal-count" style="font-weight: bold; margin-top: 10px; color: #1976d2;">
+                    当前生态：🦌 鹿群 12 只 | 🐺 狼群 8 只
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const minusBtn = document.querySelector('.btn-minus');
+            const minusBtnContainer = document.getElementById('minus-btn-container');
+            const timeBtn = document.querySelector('.btn-time');
+            const timeLabel = document.getElementById('time-label');
+            const yearDisplay = document.querySelector('.year-display');
+            const deerGroup = document.getElementById('deer-group');
+            const wolfGroup = document.getElementById('wolf-group');
+            const body = document.body;
+            const grassPattern = document.querySelector('.grass-pattern');
+            const leavesPattern = document.querySelector('.leaves-pattern');
+            const info = document.querySelector('.ecosystem-info');
+            const animalCount = document.getElementById('animal-count');
+            const ecosystemDescription = document.getElementById('ecosystem-description');
+            
+            let deerCount = 12; // 初始鹿数量增加
+            let wolfCount = 8;  // 初始狼数量增加
+            let year = 0;
+            let wolvesExtinct = false;
+            let populationPhase = 'normal'; // 'normal', 'growth', 'stable', 'decline'
+            
+            // 初始化动物显示
+            updateAnimalsDisplay();
+            
+            // 减号按钮点击事件
+            minusBtn.addEventListener('click', function() {
+                if (wolfCount > 0) {
+                    // 每次减少两只狼
+                    const wolvesToRemove = Math.min(2, wolfCount);
+                    wolfCount -= wolvesToRemove;
+                    
+                    // 每减少一只狼，增加3-4只鹿
+                    deerCount += wolvesToRemove * (3 + Math.floor(Math.random() * 2));
+                    
+                    // 更新动物显示
+                    updateAnimalsDisplay();
+                    
+                    // 狼快消失时，背景开始变化
+                    if (wolfCount <= 2 && wolfCount > 0) {
+                        updateEnvironment(1);
+                    }
+                    
+                    // 添加动画效果
+                    this.classList.add('pulse');
+                    setTimeout(() => {
+                        this.classList.remove('pulse');
+                    }, 300);
+                    
+                    // 如果狼消失了，切换到时间模式
+                    if (wolfCount === 0 && !wolvesExtinct) {
+                        wolvesExtinct = true;
+                        updateEnvironment(2);
+                        switchToTimeMode();
+                    }
+                }
+            });
+            
+            // 时间按钮点击事件
+            timeBtn.addEventListener('click', function() {
+                year++;
+                yearDisplay.textContent = `当前年份: ${year}`;
+                timeLabel.textContent = `${year}年 ⏳`;
+                
+                // 根据不同阶段调整鹿的数量
+                updateDeerPopulation();
+                
+                // 更新动物显示
+                updateAnimalsDisplay();
+                
+                // 随时间推移环境变化
+                updateEnvironment(calculateEnvironmentSeverity());
+                
+                // 添加动画效果
+                this.classList.add('pulse');
+                setTimeout(() => {
+                    this.classList.remove('pulse');
+                }, 300);
+            });
+            
+            // 切换到时间模式
+            function switchToTimeMode() {
+                // 隐藏减号按钮
+                minusBtnContainer.style.display = 'none';
+                
+                // 显示时间按钮
+                timeBtn.style.display = 'inline-block';
+                
+                ecosystemDescription.innerHTML = '狼已消失！鹿群失去天敌，点击时间按钮观察鹿群数量如何变化：先增长→稳定→减少。';
+            }
+            
+            // 更新动物显示
+            function updateAnimalsDisplay() {
+                // 清除现有动物显示
+                deerGroup.innerHTML = '';
+                wolfGroup.innerHTML = '';
+                
+                // 添加所有的鹿（显示实际的鹿图标，不用数字）
+                for (let i = 0; i < deerCount; i++) {
+                    const deer = document.createElement('div');
+                    deer.className = 'animal deer';
+                    deer.textContent = '🦌';
+                    deerGroup.appendChild(deer);
+                }
+                
+                // 添加狼（只有在狼存在时）
+                for (let i = 0; i < wolfCount; i++) {
+                    const wolf = document.createElement('div');
+                    wolf.className = 'animal wolf';
+                    wolf.textContent = '🐺';
+                    wolfGroup.appendChild(wolf);
+                }
+                
+                // 更新数量统计
+                updateAnimalCount();
+            }
+            
+            // 更新动物数量统计
+            function updateAnimalCount() {
+                if (wolfCount > 0) {
+                    animalCount.textContent = `当前生态：🦌 鹿群 ${deerCount} 只 | 🐺 狼群 ${wolfCount} 只`;
+                } else {
+                    animalCount.textContent = `当前生态：🦌 鹿群 ${deerCount} 只 | 🐺 狼群已灭绝`;
+                }
+            }
+            
+            // 更新鹿群数量（基于生态阶段）
+            function updateDeerPopulation() {
+                if (year <= 3) {
+                    // 前3年：快速增长期（无捕食者压力）
+                    populationPhase = 'growth';
+                    let growth = Math.floor(deerCount * (0.25 + Math.random() * 0.15)); // 25-40%增长
+                    deerCount += growth;
+                } else if (year <= 6) {
+                    // 4-6年：稳定期（数量达到峰值）
+                    populationPhase = 'stable';
+                    let change = Math.floor(deerCount * (Math.random() * 0.1 - 0.05)); // ±5%小幅波动
+                    deerCount += change;
+                    deerCount = Math.max(deerCount, 1); // 确保不为0
+                } else {
+                    // 7年后：衰减期（环境承载力不足）
+                    populationPhase = 'decline';
+                    let decline = Math.floor(deerCount * (0.15 + Math.random() * 0.1)); // 15-25%减少
+                    deerCount = Math.max(1, deerCount - decline); // 最少保留1只
+                }
+            }
+            
+            // 计算环境严重程度
+            function calculateEnvironmentSeverity() {
+                if (year <= 2) return 2; // 轻微变化
+                if (year <= 4) return 2.5; // 开始明显
+                if (year <= 6) return 4; // 中等程度
+                return Math.min(8, 4 + (year - 6) * 0.5); // 逐渐恶化
+            }
+            
+            // 随时间推移更新环境
+            function updateEnvironment(severity) {
+                // 根据严重程度调整背景图案
+                const opacity = Math.max(0, 0.4 - severity/10);
+                
+                grassPattern.style.opacity = opacity;
+                leavesPattern.style.opacity = opacity * 0.7;
+                
+                // 根据年份和鹿群阶段更新描述
+                updateEcosystemDescription();
+                
+                // 根据严重程度调整整体环境
+                if (severity >= 3 && severity < 5) {
+                    // 初期环境变化
+                    body.classList.add('time-mode');
+                    body.classList.remove('time-mode-advanced');
+                } else if (severity >= 5) {
+                    // 后期环境变化
+                    body.classList.add('time-mode-advanced');
+                }
+            }
+            
+            // 更新生态系统描述
+            function updateEcosystemDescription() {
+                let description = '';
+                
+                switch(populationPhase) {
+                    case 'growth':
+                        if (year === 1) {
+                            description = '狼已消失！第一年，鹿群开始快速繁殖，没有天敌的威胁。';
+                        } else if (year === 2) {
+                            description = '第二年，鹿群继续大幅增长，食物充足，生存环境良好。';
+                        } else {
+                            description = '第三年，鹿群达到历史新高，但植被开始显现压力。';
+                        }
+                        break;
+                    case 'stable':
+                        if (year === 4) {
+                            description = '第四年，鹿群数量趋于稳定，但过度啃食开始影响植被恢复。';
+                        } else if (year === 5) {
+                            description = '第五年，环境承载压力加大，鹿群竞争食物资源。';
+                        } else {
+                            description = '第六年，植被退化明显，鹿群开始面临食物短缺。';
+                        }
+                        break;
+                    case 'decline':
+                        if (year === 7) {
+                            description = '第七年，食物严重不足，鹿群开始自然减少。';
+                        } else if (year <= 10) {
+                            description = `第${year}年，环境恶化持续，鹿群数量进一步下降。`;
+                        } else {
+                            description = `第${year}年，生态系统严重失衡，鹿群在恶劣环境中艰难生存。`;
+                        }
+                        break;
+                }
+                
+                ecosystemDescription.innerHTML = description;
+            }
+        });
+    </script>
+</body>
+</html>
